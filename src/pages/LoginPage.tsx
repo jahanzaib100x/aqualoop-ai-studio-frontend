@@ -14,26 +14,18 @@ export default function LoginPage() {
     authError,
     sessionExpired,
     signIn,
+    signInWithDemoRole,
     enterSyntheticPreview,
   } = useAuth()
 
   const { t } = useLanguage()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [demoPendingRole, setDemoPendingRole] = useState<'manager' | 'resident' | null>(null)
 
-  const demoManager = {
-    email: (import.meta.env.VITE_DEMO_MANAGER_EMAIL as string | undefined) ?? '',
-    password: (import.meta.env.VITE_DEMO_MANAGER_PASSWORD as string | undefined) ?? '',
-  }
-  const demoResident = {
-    email: (import.meta.env.VITE_DEMO_RESIDENT_EMAIL as string | undefined) ?? '',
-    password: (import.meta.env.VITE_DEMO_RESIDENT_PASSWORD as string | undefined) ?? '',
-  }
-  const managerReady = Boolean(demoManager.email && demoManager.password)
-  const residentReady = Boolean(demoResident.email && demoResident.password)
-
-  const fromPath =
-    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/'
+  const rawFromPath =
+    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/overview'
+  const fromPath = rawFromPath === '/' || rawFromPath === '/login' ? '/overview' : rawFromPath
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -43,8 +35,10 @@ export default function LoginPage() {
     }
   }
 
-  const handleDemo = async (creds: { email: string; password: string }) => {
-    const ok = await signIn(creds.email, creds.password)
+  const handleDemo = async (role: 'manager' | 'resident') => {
+    setDemoPendingRole(role)
+    const ok = await signInWithDemoRole(role)
+    setDemoPendingRole(null)
     if (ok) {
       navigate(fromPath, { replace: true })
     }
@@ -126,24 +120,23 @@ export default function LoginPage() {
           <AppButton
             variant="cta"
             className="w-full min-h-[44px]"
-            disabled={authLoading || !isConfigured || !managerReady}
-            onClick={() => void handleDemo(demoManager)}
+            disabled={authLoading || !isConfigured}
+            onClick={() => void handleDemo('manager')}
           >
-            Enter as Operations Manager (Full Control)
+            {demoPendingRole === 'manager'
+              ? 'Signing in as Operations Manager…'
+              : 'Enter as Operations Manager (Full Control)'}
           </AppButton>
           <AppButton
             variant="secondary"
             className="w-full min-h-[44px]"
-            disabled={authLoading || !isConfigured || !residentReady}
-            onClick={() => void handleDemo(demoResident)}
+            disabled={authLoading || !isConfigured}
+            onClick={() => void handleDemo('resident')}
           >
-            Enter as Household User (Read-Only View)
+            {demoPendingRole === 'resident'
+              ? 'Signing in as Household User…'
+              : 'Enter as Household User (Read-Only View)'}
           </AppButton>
-          {(!managerReady || !residentReady) && (
-            <p className="font-body text-body-sm text-ink-muted">
-              Demo accounts are not configured for this build.
-            </p>
-          )}
         </section>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-md">

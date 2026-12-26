@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
-import { ApiRequestError, fetchUserSites } from '../services/apiClient'
+import { API_BASE_URL, ApiRequestError, fetchUserSites } from '../services/apiClient'
 import { isSupabaseConfigured, supabase } from '../services/supabaseClient'
 import type { SitesListResponse } from '../types/api'
 import { selectPrimarySites } from '../utils/siteSelection'
@@ -29,6 +29,7 @@ interface AuthContextValue {
   enterSyntheticPreview: () => void
   exitSyntheticPreview: () => void
   signIn: (email: string, password: string) => Promise<boolean>
+  signInWithDemoRole: (role: 'manager' | 'resident') => Promise<boolean>
   signOut: () => Promise<void>
   refreshSites: () => Promise<void>
 }
@@ -158,6 +159,78 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true
   }
 
+  const signInWithDemoRole = async (role: 'manager' | 'resident'): Promise<boolean> => {
+    if (!supabase) {
+      setAuthError(
+        'Supabase is not configured. Configure VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.',
+      )
+      return false
+    }
+
+    setAuthLoading(true)
+    setAuthError(null)
+    setSessionExpired(false)
+
+    try {
+      const response = await fetch(`${API_BASE_URL.replace(/\/+$/, '')}/auth/demo-login`, {
+        method: 'POST',
+        cache: 'no-store',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ role }),
+      })
+
+      if (!response.ok) {
+        let message = `Demo sign-in failed (HTTP ${response.status}).`
+        try {
+          const parsed = (await response.json()) as { error?: { message?: string } }
+          if (parsed?.error?.message) {
+            message = parsed.error.message
+          }
+        } catch {
+          // Ignore non-JSON error body
+        }
+        setAuthError(message)
+        setAuthLoading(false)
+        return false
+      }
+
+      const tokens = (await response.json()) as {
+        access_token?: string
+        refresh_token?: string
+      }
+      if (!tokens.access_token || !tokens.refresh_token) {
+        setAuthError('Demo sign-in response did not include session tokens.')
+        setAuthLoading(false)
+        return false
+      }
+
+      const { data, error } = await supabase.auth.setSession({
+        access_token: tokens.access_token,
+        refresh_token: tokens.refresh_token,
+      })
+      if (error || !data.session) {
+        setAuthError(error?.message || 'Unable to establish demo session.')
+        setAuthLoading(false)
+        return false
+      }
+
+      setSession(data.session)
+      setSyntheticPreviewMode(false)
+      await loadSites(data.session.access_token)
+      setAuthLoading(false)
+      return true
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Network error during server-side demo sign-in.',
+      )
+      setAuthLoading(false)
+      return false
+    }
+  }
+
   const signOut = async () => {
     if (supabase) {
       await supabase.auth.signOut()
@@ -201,6 +274,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         enterSyntheticPreview,
         exitSyntheticPreview,
         signIn,
+        signInWithDemoRole,
         signOut,
         refreshSites,
       }}
