@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "AquaLoop Control — Water Operations Console",
+  "short_name": "AquaLoop",
+  "description": "Facility water-operations console and resident water intelligence for AquaLoop AI.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B1033",
+  "theme_color": "#0B1033",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
