@@ -1,75 +1,20 @@
-# React + TypeScript + Vite
+# AquaLoop AI — Google AI Studio Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Standalone React + TypeScript + Vite web operations console for **AquaLoop AI**, packaged for direct import into **Google AI Studio** (`ai.studio/build`) and wired to the live FastAPI + Google ADK + Gemini 3.1 Flash-Lite backend deployed on **Google Cloud Run**.
 
-Currently, two official plugins are available:
+## Full-Stack Repository
+The complete AquaLoop AI platform (FastAPI backend, 10-tool Google ADK autonomous agent, Gemini multimodal voice assistant, Supabase PostgreSQL migrations with 16-table `FORCE RLS`, and dual-core ESP32 safety firmware) lives in the main repository on the `gcp-cloud-run` branch:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- https://github.com/jahanzaib100x/aqualoop-ai/tree/gcp-cloud-run
 
-## React Compiler
+## Public Client-Side Configuration (`.env`)
+This repository contains **only strictly public client-side** Vite variables (zero backend secrets):
+- `VITE_API_BASE_URL` — Live Google Cloud Run API base URL (`https://<aqualoop-api-host>/api/v1`)
+- `VITE_SUPABASE_URL` — Public Supabase project URL
+- `VITE_SUPABASE_PUBLISHABLE_KEY` — Public Supabase publishable/anon key
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+## Local Development
+```bash
+npm install
+npm run dev
 ```
