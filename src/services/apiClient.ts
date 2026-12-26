@@ -8,7 +8,9 @@ import { supabase } from './supabaseClient'
  * - Attaches `Authorization: Bearer <access_token>` when provided.
  */
 
-export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || '/api/v1'
+export const API_BASE_URL: string =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
+  "https://aqualoop-api-zq7swfm2oq-uc.a.run.app/api/v1"
 
 export interface ApiErrorEnvelope {
   error: {
